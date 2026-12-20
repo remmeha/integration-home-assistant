@@ -21,6 +21,9 @@ pub const DEF_CONFIG_FILE: &str = "configuration.yaml";
 
 pub const DEF_HA_URL: &str = "ws://homeassistant.local:8123/api/websocket";
 
+const ENV_INTEGRATION_INTERFACE: &str = "UC_INTEGRATION_INTERFACE";
+const ENV_INTEGRATION_HTTP_PORT: &str = "UC_INTEGRATION_HTTP_PORT";
+
 /// Environment variable for the driver setup flow timeout in seconds.
 ///
 /// A running setup flow is automatically aborted after this duration. Value `0` disables the
@@ -381,6 +384,18 @@ fn load_configuration(
 }
 
 fn check_cfg_values(mut settings: Settings) -> Result<Settings, config::ConfigError> {
+    if let Ok(interface) = env::var(ENV_INTEGRATION_INTERFACE) {
+        settings.integration.interface = interface;
+    }
+    if let Ok(port) = env::var(ENV_INTEGRATION_HTTP_PORT) {
+        settings.integration.http.enabled = true;
+        settings.integration.http.port =
+            port.parse()
+                .map_err(|e| config::ConfigError::Message(format!(
+                    "invalid {ENV_INTEGRATION_HTTP_PORT} value: {e}"
+                )))?;
+    }
+
     if settings.hass.reconnect.backoff_factor < 1.0
         || settings.hass.reconnect.duration.as_millis() < 100
         || settings.hass.reconnect.duration_max.as_millis() < 1000
