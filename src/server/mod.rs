@@ -17,7 +17,7 @@ pub use mdns::publish_service;
 
 mod ws;
 
-pub use ws::{json_error_handler, ws_index};
+pub use ws::{json_error_handler, ws_index, ws_index_root};
 
 /// Fallback if no mDNS library is enabled
 #[cfg(not(feature = "zeroconf"))]

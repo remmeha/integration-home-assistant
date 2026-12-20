@@ -82,6 +82,7 @@ async fn main() -> io::Result<()> {
             .app_data(controller.clone())
             // Websockets
             .service(server::ws_index)
+            .service(server::ws_index_root)
     })
     .workers(1);
 

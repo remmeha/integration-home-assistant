@@ -63,6 +63,25 @@ pub async fn ws_index(
     websocket_settings: web::Data<WebSocketSettings>,
     controller: web::Data<Addr<Controller>>,
 ) -> actix_web::Result<HttpResponse, Error> {
+    handle_ws(request, stream, websocket_settings, controller).await
+}
+
+#[get("/")]
+pub async fn ws_index_root(
+    request: HttpRequest,
+    stream: web::Payload,
+    websocket_settings: web::Data<WebSocketSettings>,
+    controller: web::Data<Addr<Controller>>,
+) -> actix_web::Result<HttpResponse, Error> {
+    handle_ws(request, stream, websocket_settings, controller).await
+}
+
+async fn handle_ws(
+    request: HttpRequest,
+    stream: web::Payload,
+    websocket_settings: web::Data<WebSocketSettings>,
+    controller: web::Data<Addr<Controller>>,
+) -> actix_web::Result<HttpResponse, Error> {
     let client_addr = request.peer_addr().map(|p| p.to_string());
     // Note: don't print full request, it may contain an auth-token header!
     let client = client_addr.as_deref().unwrap_or("?");
