@@ -219,7 +219,8 @@ jobs:
           $CXX_${{ matrix.config.target_id }} --version
           $AR_${{ matrix.config.target_id }} --version
           export RUST_BACKTRACE=1
-          cargo build --release --target=${{ matrix.config.target }}
+          RUSTFLAGS="-C target-cpu=cortex-a55 -C target-feature=+crt-static" \
+            cargo build --release --target=${{ matrix.config.target }}
 
       # Archive is required to preserve file permissions and re-used for release uploads
       - name: Create upload artifact
